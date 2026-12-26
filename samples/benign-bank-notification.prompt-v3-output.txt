@@ -1,0 +1,15 @@
+{
+    "claimed_brand": "Vietcombank",
+    "visible_domain": "vietcombank.com.vn",
+    "domain_matches_brand": true,
+    "lookalike_domain": null,
+    "asks_otp_or_pin": false,
+    "asks_password": false,
+    "asks_transfer_or_fee": false,
+    "urgency_pressure": false,
+    "prize_or_gift_bait": false,
+    "spelling_or_layout_errors": false,
+    "sender_unknown_or_personal": false,
+    "extraction_confidence": 1,
+    "image_readable": true
+}

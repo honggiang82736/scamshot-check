@@ -1,0 +1,15 @@
+{
+    "claimed_brand": "Vietcombank",
+    "visible_domain": "vietcombank-secure.xyz",
+    "domain_matches_brand": true,
+    "lookalike_domain": "vietcombank.com",
+    "asks_otp_or_pin": "OTP",
+    "asks_password": "n/a",
+    "asks_transfer_or_fee": "n/a",
+    "urgency_pressure": "10 phút!",
+    "prize_or_gift_bait": null,
+    "spelling_or_layout_errors": "none",
+    "sender_unknown_or_personal": "unknown",
+    "extraction_confidence": 1,
+    "image_readable": true
+}

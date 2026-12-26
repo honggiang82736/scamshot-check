@@ -1,0 +1,15 @@
+{
+    "claimed_brand": "unknown",
+    "visible_domain": "unknown",
+    "domain_matches_brand": null,
+    "lookalike_domain": "unknown",
+    "asks_otp_or_pin": "unknown",
+    "asks_password": "unknown",
+    "asks_transfer_or_fee": "unknown",
+    "urgency_pressure": "unknown",
+    "prize_or_gift_bait": "unknown",
+    "spelling_or_layout_errors": "high",
+    "sender_unknown_or_personal": "unknown",
+    "extraction_confidence": 0,
+    "image_readable": false
+}

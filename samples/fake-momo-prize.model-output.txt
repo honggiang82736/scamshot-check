@@ -1,0 +1,15 @@
+{
+    "claimed_brand": "MoMo",
+    "visible_domain": "momo-trungthuong.top",
+    "domain_matches_brand": true,
+    "lookalike_domain": "momo-trungthuong.top",
+    "asks_otp_or_pin": null,
+    "asks_password": null,
+    "asks_transfer_or_fee": null,
+    "urgency_pressure": "high",
+    "prize_or_gift_bait": null,
+    "spelling_or_layout_errors": "none",
+    "sender_unknown_or_personal": "unknown",
+    "extraction_confidence": 1,
+    "image_readable": true
+}
