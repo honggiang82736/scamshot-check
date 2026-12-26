@@ -1,0 +1,14 @@
+{
+  "name": "scamshot-check",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ScamShot Check: VisionPsy2 signal extraction + deterministic scoring for suspicious screenshots",
+  "scripts": {
+    "extract": "node extract_signals.mjs",
+    "test": "python3 tests/test_scoring.py"
+  },
+  "dependencies": {
+    "@qvac/sdk": "^0.28.0"
+  }
+}
