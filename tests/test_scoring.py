@@ -161,6 +161,39 @@ def test_prompt_v3_momo_still_stops_despite_fee_miss():
     assert a.verdict is Verdict.STOP and a.score == 155, a
 
 
+
+
+def test_nan_confidence_fails_closed():
+    # json.loads accepts NaN/Infinity; min(1.0, nan) == 1.0 used to
+    # turn garbage confidence into a clean NO_SIGNS verdict.
+    for bad in (float("nan"), float("inf"), "NaN", "Infinity"):
+        a = assess(signals_from_model_json({
+            "extraction_confidence": bad, "image_readable": True,
+        }))
+        assert a.verdict is Verdict.CHECK_MORE, (bad, a)
+
+
+def test_lookalike_overrides_model_match_when_brand_dropped():
+    # Brand dropped + model claims the fake domain matches: the
+    # app-derived lookalike must still force STOP, not CHECK MORE 45.
+    a = assess(signals_from_model_json({
+        "claimed_brand": None, "visible_domain": "vietcombank-secure.xyz",
+        "domain_matches_brand": True, "lookalike_domain": False,
+        "extraction_confidence": 0.95, "image_readable": True,
+    }))
+    assert a.verdict is Verdict.STOP and a.score >= 90, a
+
+
+def test_homoglyph_domain_is_lookalike():
+    # Cyrillic o in "vietc\u043embank" and digit-for-letter swaps are
+    # visual imitations, not unrelated domains.
+    for domain in ("vietc\u043embank.com.vn", "vietc0mbank.com.vn",
+                   "m0mo-nhanthuong.xyz"):
+        brand = "MoMo" if domain.startswith("m0mo") else "Vietcombank"
+        a = _from_model(brand, domain)
+        assert a.verdict is Verdict.STOP, (domain, a)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
