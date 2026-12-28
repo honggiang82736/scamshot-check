@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
+import math
 import re
 import unicodedata
 from urllib.parse import urlparse
@@ -221,6 +222,25 @@ def _coerce_bool(v) -> bool:
     return str(v).strip().lower() not in _FALSEY
 
 
+# Visual confusables a scammer can swap into a brand name on screen
+# (Cyrillic/Greek lookalikes, digit-for-letter). Used only to *detect*
+# imitation: the skeleton is never trusted as the real domain.
+_CONFUSABLES = str.maketrans({
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p",
+    "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u0456": "i",
+    "\u0458": "j", "\u0455": "s", "\u04bb": "h", "\u03bf": "o",
+    "\u03b1": "a", "\u03b5": "e", "\u03b9": "i", "\u03ba": "k",
+    "\u03bd": "v", "\u03c1": "p", "\u03c4": "t", "\u03c7": "x",
+    "0": "o", "1": "l", "3": "e", "5": "s",
+})
+
+
+def _skeleton(domain: str) -> str:
+    text = unicodedata.normalize("NFKC", domain).translate(_CONFUSABLES)
+    return "".join(c for c in unicodedata.normalize("NFKD", text)
+                   if not unicodedata.combining(c))
+
+
 def _domain_imitates_brand(domain: str | None, brand_key: str | None) -> bool:
     """True when a domain label carries the brand name (or a known alias)
     but the host is not one of that brand's official domains.
@@ -233,7 +253,7 @@ def _domain_imitates_brand(domain: str | None, brand_key: str | None) -> bool:
     """
     if not domain:
         return False
-    labels = re.split(r"[-.]", domain)
+    labels = re.split(r"[-.]", _skeleton(domain))
     keys = set(OFFICIAL_DOMAINS) if brand_key is None else {brand_key}
     for key in keys:
         if domain in OFFICIAL_DOMAINS.get(key, set()):
@@ -271,13 +291,29 @@ def signals_from_model_json(raw: dict) -> Signals:
     # so also scan the domain against every known brand. Only ever
     # adds suspicion; an official domain never triggers it.
     brand_key = _canonical_brand(brand) if brand else None
-    lookalike = _coerce_bool(raw.get("lookalike_domain")) or _domain_imitates_brand(
+    derived_lookalike = _domain_imitates_brand(
         domain, brand_key if brand_key in OFFICIAL_DOMAINS else None)
-    if lookalike and matches is not True:
+    lookalike = _coerce_bool(raw.get("lookalike_domain")) or derived_lookalike
+    # An app-derived lookalike overrides the model's "matches" claim
+    # even when claimed_brand was dropped: vietcombank-secure.xyz with
+    # brand=null and domain_matches_brand=true used to score only 45
+    # (CHECK MORE) instead of 90 (STOP). The one exception is a domain
+    # that really is official for the claimed brand.
+    official_for_brand = (
+        brand_key in OFFICIAL_DOMAINS
+        and domain in OFFICIAL_DOMAINS.get(brand_key, set()))
+    if derived_lookalike and not official_for_brand:
+        matches = False
+    elif lookalike and matches is not True:
         matches = False
     try:
         conf = float(raw.get("extraction_confidence") or 0.0)
     except (TypeError, ValueError):
+        conf = 0.0
+    if not math.isfinite(conf):
+        # NaN/Infinity (Python json.loads accepts both) must fail
+        # closed: min(1.0, nan) is 1.0, which used to turn garbage
+        # confidence into full confidence and a clean verdict.
         conf = 0.0
     return Signals(
         claimed_brand=brand, visible_domain=domain,
